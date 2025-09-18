@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apple iPhone Store</title>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f5f7;
+    }
+    /* Welcome Page */
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+      background: linear-gradient(to bottom right, #000000, #1c1c1e);
+      color: white;
+      padding: 20px;
+    }
+    .welcome img {
+      width: 180px;
+      margin-bottom: 20px;
+    }
+    .welcome h1 {
+      font-size: 2.5rem;
+      margin: 10px 0;
+    }
+    .welcome p {
+      max-width: 500px;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+    .btn {
+      background: #0071e3;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 25px;
+      font-size: 1rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      background: #005bb5;
+    }
+
+    /* Products Page */
+    .products {
+      display: none;
+      padding: 20px;
+    }
+    .products h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    .card h3 {
+      font-size: 18px;
+      color: #333;
+      margin: 5px 0;
+    }
+    .card p {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.4;
+      max-height: 70px;
+      overflow: hidden;
+    }
+    .category {
+      font-size: 13px;
+      color: #888;
+      margin-top: 5px;
+    }
+    .price {
+      font-size: 18px;
+      color: #e63946;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    .rating {
+      font-size: 14px;
+      color: #f4a261;
+    }
+    nav {
+      background: #000;
+      color: white;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav h3 {
+      margin: 0;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 15px;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Welcome Page -->
+  <section class="welcome" id="welcome">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" alt="Apple Logo">
+    <h1>Welcome to Flipkart  </h1>
+    <p>Your trusted online shopping destination for electronic, fashion,
+        home essentials and more.Explore Top brands great deals and seamless shopping experience all delivered
+    to your doorstep. </p>
+    <button class="btn" onclick="goToProducts()">Shop Now</button>
+  </section>
+
+  <!-- Products Page -->
+  <section class="products" id="products">
+    <nav>
+      <h3>Assesories</h3>
+      <div>
+        <a href="#" onclick="goToWelcome()">Home</a>
+        <a href="#" onclick="goToProducts()">Products</a>
+      </div>
+    </nav>
+    <h2>Available Products</h2>
+    <div class="container" id="product-list"></div>
+  </section>
+
+  <script>
+    // Navigation Functions
+    function goToProducts() {
+      document.getElementById("welcome").style.display = "none";
+      document.getElementById("products").style.display = "block";
+      loadProducts();
+    }
+
+    function goToWelcome() {
+      document.getElementById("welcome").style.display = "flex";
+      document.getElementById("products").style.display = "none";
+    }
+
+    // Load Products using Axios
+    function loadProducts() {
+      const productList = document.getElementById("product-list");
+      if (productList.innerHTML.trim() !== "") return; // Prevent duplicate loading
+
+      axios.get("https://fakestoreapi.com/products")
+        .then(response => {
+          const products = response.data;
+          products.forEach(product => {
+            let card = document.createElement("div");
+            card.className = "card";
+
+            card.innerHTML = `
+              <img src="${product.image}" alt="${product.title}">
+              <h3>${product.title}</h3>
+              <p>${product.description}</p>
+              <div class="category"><b>Category:</b> ${product.category}</div>
+              <div class="price"><b>Price:</b> $${product.price}</div>
+              <div class="rating"><b>Rating:</b> ⭐ ${product.rating.rate} (${product.rating.count} reviews)</div>
+              <a href="#" class="btn">Add to Cart</a>
+            `;
+            productList.appendChild(card);
+          });
+        })
+        .catch(error => {
+          console.error("Error fetching products:", error);
+        });
+    }
+  </script>
+</body>
+</html>
